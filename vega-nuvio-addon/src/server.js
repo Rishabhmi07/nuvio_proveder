@@ -82,11 +82,15 @@ function parseExtras(segment) {
   return result;
 }
 
-app.use((err, _req, res, _next) => {
+app.use((err, req, res, _next) => {
   console.error("[addon]", err?.message || err);
-  const empty = req.path.startsWith("/meta/") ? { meta: null }
-    : req.path.startsWith("/stream/") ? { streams: [] }
-    : { metas: [] };
+
+  const empty = req.path.startsWith("/meta/")
+    ? { meta: null }
+    : req.path.startsWith("/stream/")
+      ? { streams: [] }
+      : { metas: [] };
+
   res.status(200).json(empty);
 });
 
