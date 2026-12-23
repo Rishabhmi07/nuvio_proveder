@@ -46,16 +46,35 @@ function mediaUrl(identifier, name) {
 
 async function iaJson(url) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "VegaNuvioAddon/0.1 (Nuvio-compatible catalog prototype)" },
-    signal: AbortSignal.timeout(12000)
+    headers: {
+      "User-Agent": "VegaNuvioAddon/0.1"
+    },
+    signal: AbortSignal.timeout(20000)
   });
-  if (!response.ok) throw new Error(`Internet Archive returned HTTP ${response.status}`);
-  return response.json();
+
+  const body = await response.text();
+
+  if (!response.ok) {
+    console.error("[IA API ERROR]", {
+      status: response.status,
+      url,
+      body: body.slice(0, 1000)
+    });
+
+    throw new Error(
+      `Internet Archive returned HTTP ${response.status}`
+    );
+  }
+
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw new Error("Internet Archive returned invalid JSON");
+  }
 }
 
 function licenseQuery() {
-  // Internet Archive advanced search syntax.
-  return "licenseurl:(*publicdomain* OR *creativecommons*)";
+  return "(licenseurl:http*publicdomain* OR licenseurl:http*creativecommons.org/licenses*)";
 }
 
 export async function searchArchive({ query = "", catalog, skip = 0, limit = 24 } = {}) {
